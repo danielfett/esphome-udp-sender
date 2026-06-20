@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "esphome-udp-sender"
+version = "1.0.0"
+description = "Pure-Python provider for ESPHome's packet_transport protocol over UDP"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+    {name = "Daniel Fett", email = "mail@danielfett.de"},
+]
+requires-python = ">=3.8"
+keywords = ["esphome", "home-automation", "udp", "mqtt-alternative"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+
+[project.optional-dependencies]
+test = []
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/danielfett/esphome-udp-sender"
+Repository = "https://github.com/danielfett/esphome-udp-sender.git"
+Issues = "https://github.com/danielfett/esphome-udp-sender/issues"
+
+[project.scripts]
+esphome-udp-sender = "esphome_packet_transport:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["esphome_packet_transport"]

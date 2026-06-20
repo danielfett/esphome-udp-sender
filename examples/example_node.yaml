@@ -1,0 +1,67 @@
+# Example ESPHome node that RECEIVES sensor state from the Python script.
+# Flash this to your ESP32/ESP8266, then run the Python sender.
+#
+# The Python side identifies itself as provider "python-sender"; that name
+# must match the `name:` under `providers:` here. Each sensor/binary_sensor
+# `remote_id` must match the id string you pass from Python.
+
+esphome:
+  name: udp-consumer
+
+esp32:
+  board: esp32dev
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+logger:
+api:
+ota:
+
+# 1) The raw UDP socket. Defaults: listen_port/broadcast_port = 18511.
+udp:
+  id: udp_in
+  # To receive plain local-network broadcasts you don't need anything else.
+  # For point-to-point from a known host, no special config is required either.
+
+# 2) The packet-transport consumer bound to that socket.
+packet_transport:
+  - platform: udp
+    udp_id: udp_in
+    providers:
+      - name: python-sender
+        # --- Optional encryption (must match encryption_key in Python) ---
+        # encryption:
+        #   key: "my secret pass phrase"
+
+    # If you turn on ping_pong for an *encrypted* provider, the Python side
+    # must echo the nonce: call pt.start_ping_listener() before sending.
+    # ping_pong_enable: true
+
+# 3) Expose the received values as normal entities (to Home Assistant, etc.)
+sensor:
+  - platform: packet_transport
+    provider: python-sender
+    remote_id: living_room_temp      # == the id you send from Python
+    id: living_room_temp
+    name: "Living room temperature"
+    internal: false
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+
+  - platform: packet_transport
+    provider: python-sender
+    remote_id: power_w
+    id: power_w
+    name: "Measured power"
+    internal: false
+    unit_of_measurement: "W"
+
+binary_sensor:
+  - platform: packet_transport
+    provider: python-sender
+    remote_id: window_open
+    id: window_open
+    name: "Window"
+    internal: false
